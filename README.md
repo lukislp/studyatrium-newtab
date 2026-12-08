@@ -2,9 +2,9 @@
 
 (formerly StudyLife)
 
-[![CI](https://github.com/lukislp/studylife-newtab/actions/workflows/ci.yml/badge.svg)](https://github.com/lukislp/studylife-newtab/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/lukislp/studylife-newtab/badge)](https://scorecard.dev/viewer/?uri=github.com/lukislp/studylife-newtab) [![CodeQL](https://github.com/lukislp/studylife-newtab/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/lukislp/studylife-newtab/security/code-scanning)
-[![Release](https://img.shields.io/github/v/release/lukislp/studylife-newtab)](https://github.com/lukislp/studylife-newtab/releases)
-[![License: AGPL-3.0](https://img.shields.io/github/license/lukislp/studylife-newtab)](LICENSE)
+[![CI](https://github.com/lukislp/studyatrium-newtab/actions/workflows/ci.yml/badge.svg)](https://github.com/lukislp/studyatrium-newtab/actions/workflows/ci.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/lukislp/studyatrium-newtab/badge)](https://scorecard.dev/viewer/?uri=github.com/lukislp/studyatrium-newtab) [![CodeQL](https://github.com/lukislp/studyatrium-newtab/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/lukislp/studyatrium-newtab/security/code-scanning)
+[![Release](https://img.shields.io/github/v/release/lukislp/studyatrium-newtab)](https://github.com/lukislp/studyatrium-newtab/releases)
+[![License: AGPL-3.0](https://img.shields.io/github/license/lukislp/studyatrium-newtab)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-4285F4)](https://developer.chrome.com/docs/extensions/mv3/intro/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)](https://www.typescriptlang.org/)
 
@@ -14,9 +14,9 @@ streak, upcoming sessions, recent activity, course-goal deadlines, programme pro
 notes - one glance, every time you open a tab, no clicking into the app required.
 
 Part of the `studylife-*` family of companion add-ons for a self-hosted study tracker
-(alongside [studylife-focus](https://github.com/lukislp/studylife-focus),
-[studylife-tray](https://github.com/lukislp/studylife-tray),
-[studylife-raycast](https://github.com/lukislp/studylife-raycast), and others). Like those, it
+(alongside [studylife-focus](https://github.com/lukislp/studyatrium-focus),
+[studylife-tray](https://github.com/lukislp/studyatrium-tray),
+[studylife-raycast](https://github.com/lukislp/studyatrium-raycast), and others). Like those, it
 speaks only to the StudyAtrium server you configure - there is no vendor server, no analytics, no
 telemetry.
 
@@ -55,8 +55,8 @@ And, filling the rest of the screen, a panel grid:
 This extension is **read-only**: it holds no write scope at all, so it cannot start, stop, or
 change anything in your StudyAtrium account, even if it wanted to. If you want to control your
 timer from the browser, see
-[studylife-focus](https://github.com/lukislp/studylife-focus) or
-[studylife-tray](https://github.com/lukislp/studylife-tray) instead.
+[studylife-focus](https://github.com/lukislp/studyatrium-focus) or
+[studylife-tray](https://github.com/lukislp/studyatrium-tray) instead.
 
 ## Install
 
@@ -68,7 +68,7 @@ same packaging, only their extensions page lives at a different URL.
 ### From a release
 
 1. Download `studylife-newtab-v<version>.zip` from the
-   [latest release](https://github.com/lukislp/studylife-newtab/releases/latest).
+   [latest release](https://github.com/lukislp/studyatrium-newtab/releases/latest).
 2. Unzip it into a folder you intend to keep. `manifest.json` sits at the top level of the
    archive, so the unzipped folder *is* the extension folder - don't wrap it in another one.
 3. Open `chrome://extensions` and turn **Developer mode** on (top right).
@@ -84,7 +84,7 @@ check the download is the artifact that pipeline built, before unpacking it:
 
 ```bash
 cosign verify-blob --bundle studylife-newtab-v<version>.zip.sigstore.json \
-  --certificate-identity-regexp '^https://github.com/lukislp/studylife-newtab/\.github/workflows/ci\.yml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github.com/lukislp/(studylife|studyatrium)-newtab/\.github/workflows/ci\.yml@refs/heads/main$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   studylife-newtab-v<version>.zip
 ```
@@ -128,7 +128,7 @@ redirect URI with your own client, not the one above.
 ## Connecting
 
 StudyAtrium New Tab authenticates via StudyAtrium's **generic dynamic-client OAuth+PKCE flow** (the
-same one [studylife-raycast](https://github.com/lukislp/studylife-raycast) and
+same one [studylife-raycast](https://github.com/lukislp/studyatrium-raycast) and
 [studylife-vscode](https://github.com/lukislp/studylife-vscode) use), not a pre-vetted
 hardcoded-audience slot - so before it can connect, the client has to be registered once on your
 server:
