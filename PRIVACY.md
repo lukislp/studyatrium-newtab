@@ -68,5 +68,5 @@ well, revoke it in your StudyAtrium instance.
 
 ## Source
 
-This extension is open source (AGPL-3.0): <https://github.com/lukislp/studylife-newtab>.
+This extension is open source (AGPL-3.0): <https://github.com/lukislp/studyatrium-newtab>.
 
