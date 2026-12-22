@@ -252,6 +252,18 @@ export function recentNotes(notes: readonly NoteDtoPayload[], nowMs: number, lim
     }));
 }
 
+/** Text of the "Average grade" line. A provisional average (every graded course lies in a period
+ *  weighted 0) is only a preview and must not read like a final grade. A missing flag (older
+ *  server) counts as final. */
+export function averageGradeLabel(grade: number, provisional: boolean | undefined): { text: string; title?: string } {
+  const text = `Average grade: ${grade.toFixed(1)}`;
+  if (provisional !== true) return { text };
+  return {
+    text: `${text} (Preview)`,
+    title: "Preview only: this average does not count towards your final classification yet.",
+  };
+}
+
 /** 0-100, clamped, and 0 (not NaN/Infinity) when `total` is 0 - a programme with no creditable
  *  ECTS/topics at all is a real, if unusual, state (e.g. a freshly created empty custom
  *  programme), not an error. Shared by the ECTS and topics progress bars. */
