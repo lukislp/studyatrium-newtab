@@ -27,6 +27,7 @@ import {
   serverTimeOfDay,
   upcomingOpenGoals,
   upcomingSessions,
+  averageGradeLabel,
 } from "./dashboard";
 import { loadStoredSettings } from "./settings";
 
@@ -216,7 +217,9 @@ function renderProgressPanel(data: MetricsSummaryDtoPayload): void {
   if (data.averageGrade != null) {
     const gradeLine = document.createElement("p");
     gradeLine.className = "progress-grade";
-    gradeLine.textContent = `Average grade: ${data.averageGrade.toFixed(1)}`;
+    const label = averageGradeLabel(data.averageGrade, data.averageGradeIsProvisional);
+    gradeLine.textContent = label.text;
+    if (label.title) gradeLine.title = label.title;
     progressBody.appendChild(gradeLine);
   }
 }

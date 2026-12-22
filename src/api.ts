@@ -61,6 +61,8 @@ export interface MetricsSummaryDtoPayload {
   hours: MetricsHoursDtoPayload;
   ects: MetricsEctsDtoPayload;
   averageGrade: number | null;
+  /** Additive; absent on an older server, which reads as false. */
+  averageGradeIsProvisional?: boolean;
   topics: MetricsTopicsDtoPayload;
 }
 export const METRICS_SUMMARY_FIELDS = [
@@ -69,6 +71,7 @@ export const METRICS_SUMMARY_FIELDS = [
   "hours",
   "ects",
   "averageGrade",
+  "averageGradeIsProvisional",
   "topics",
 ] as const satisfies readonly (keyof MetricsSummaryDtoPayload)[];
 export const METRICS_STREAK_FIELDS = ["current", "longest"] as const satisfies readonly (keyof MetricsStreakDtoPayload)[];

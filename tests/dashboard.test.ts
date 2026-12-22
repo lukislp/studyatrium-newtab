@@ -6,6 +6,7 @@ import {
   greetingForHour,
   nextOpenGoal,
   progressPercent,
+  averageGradeLabel,
   recentNotes,
   recentSessions,
   relativeDayLabel,
@@ -366,5 +367,21 @@ describe("progressPercent", () => {
 
   it("clamps to 100 even if earned somehow exceeds total", () => {
     expect(progressPercent(10, 5)).toBe(100);
+  });
+});
+
+describe("averageGradeLabel", () => {
+  it("marks a provisional average as a preview with an explanatory title", () => {
+    const label = averageGradeLabel(1.94, true);
+    expect(label.text).toBe("Average grade: 1.9 (Preview)");
+    expect(label.title).toContain("does not count towards your final classification");
+  });
+
+  it("shows a final average without a marker", () => {
+    expect(averageGradeLabel(2.34, false)).toEqual({ text: "Average grade: 2.3" });
+  });
+
+  it("treats a missing flag (older server) as final", () => {
+    expect(averageGradeLabel(2.34, undefined)).toEqual({ text: "Average grade: 2.3" });
   });
 });
