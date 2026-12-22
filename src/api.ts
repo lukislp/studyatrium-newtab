@@ -55,12 +55,22 @@ export interface MetricsTopicsDtoPayload {
   completed: number;
   total: number;
 }
+/** The programme's grading scale (server 5.8.0+). Numbers may arrive as numeric strings. */
+export interface GradeScalePayload {
+  kind: "german_grade" | "percentage" | "points" | "pass_fail";
+  min: number | string;
+  max: number | string;
+  higherIsBetter: boolean;
+}
 export interface MetricsSummaryDtoPayload {
   asOf: string;
   streak: MetricsStreakDtoPayload;
   hours: MetricsHoursDtoPayload;
   ects: MetricsEctsDtoPayload;
-  averageGrade: number | null;
+  averageGrade: number | string | null;
+  /** The average in the programme's own scale; absent on a server older than 5.8.0. */
+  averageGradeNative?: number | string | null;
+  gradeScale?: GradeScalePayload;
   /** Additive; absent on an older server, which reads as false. */
   averageGradeIsProvisional?: boolean;
   topics: MetricsTopicsDtoPayload;
@@ -71,6 +81,8 @@ export const METRICS_SUMMARY_FIELDS = [
   "hours",
   "ects",
   "averageGrade",
+  "averageGradeNative",
+  "gradeScale",
   "averageGradeIsProvisional",
   "topics",
 ] as const satisfies readonly (keyof MetricsSummaryDtoPayload)[];

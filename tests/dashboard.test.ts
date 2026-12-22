@@ -7,6 +7,7 @@ import {
   nextOpenGoal,
   progressPercent,
   averageGradeLabel,
+  formatAverage,
   recentNotes,
   recentSessions,
   relativeDayLabel,
@@ -370,18 +371,60 @@ describe("progressPercent", () => {
   });
 });
 
+const scale = (kind: "german_grade" | "percentage" | "points" | "pass_fail") => ({
+  kind,
+  min: 0,
+  max: 100,
+  higherIsBetter: kind !== "german_grade",
+});
+
+describe("formatAverage", () => {
+  it("formats a German grade with one decimal", () => {
+    expect(formatAverage({ averageGrade: 2.34, averageGradeNative: 2.34, gradeScale: scale("german_grade") })).toBe("2.3");
+  });
+
+  it("formats a percentage as a whole number with %", () => {
+    expect(formatAverage({ averageGrade: 2.3, averageGradeNative: 63.4, gradeScale: scale("percentage") })).toBe("63 %");
+  });
+
+  it("formats points with at most one decimal", () => {
+    expect(formatAverage({ averageGrade: 2.3, averageGradeNative: 12.54, gradeScale: scale("points") })).toBe("12.5");
+    expect(formatAverage({ averageGrade: 2.3, averageGradeNative: "12", gradeScale: scale("points") })).toBe("12");
+  });
+
+  it("accepts numeric strings", () => {
+    expect(formatAverage({ averageGrade: "2.3", averageGradeNative: "63.5", gradeScale: scale("percentage") })).toBe("64 %");
+  });
+
+  it("falls back to the German average without native fields (older server)", () => {
+    expect(formatAverage({ averageGrade: 2.34 })).toBe("2.3");
+    expect(formatAverage({ averageGrade: 2.34, averageGradeNative: null, gradeScale: scale("percentage") })).toBe("2.3");
+  });
+
+  it("falls back for a pass/fail scale and is null without any average", () => {
+    expect(formatAverage({ averageGrade: 2.34, averageGradeNative: 1, gradeScale: scale("pass_fail") })).toBe("2.3");
+    expect(formatAverage({ averageGrade: null })).toBeNull();
+  });
+});
+
 describe("averageGradeLabel", () => {
   it("marks a provisional average as a preview with an explanatory title", () => {
-    const label = averageGradeLabel(1.94, true);
-    expect(label.text).toBe("Average grade: 1.9 (Preview)");
-    expect(label.title).toContain("does not count towards your final classification");
+    const label = averageGradeLabel({
+      averageGrade: 1.9,
+      averageGradeNative: 63.4,
+      gradeScale: scale("percentage"),
+      averageGradeIsProvisional: true,
+    });
+    expect(label?.text).toBe("Average grade: 63 % (Preview)");
+    expect(label?.title).toContain("does not count towards your final classification");
   });
 
-  it("shows a final average without a marker", () => {
-    expect(averageGradeLabel(2.34, false)).toEqual({ text: "Average grade: 2.3" });
+  it("shows a final average without a marker, a missing flag counts as final", () => {
+    expect(averageGradeLabel({ averageGrade: 2.34, averageGradeIsProvisional: false })).toEqual({ text: "Average grade: 2.3" });
+    expect(averageGradeLabel({ averageGrade: 2.34 })).toEqual({ text: "Average grade: 2.3" });
   });
 
-  it("treats a missing flag (older server) as final", () => {
-    expect(averageGradeLabel(2.34, undefined)).toEqual({ text: "Average grade: 2.3" });
+  it("is null without an average", () => {
+    expect(averageGradeLabel({ averageGrade: null })).toBeNull();
   });
 });

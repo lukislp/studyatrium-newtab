@@ -1,7 +1,7 @@
 // Pure display logic for the new-tab dashboard - no chrome.* APIs and no DOM here, so the parts
 // that are easy to get subtly wrong (day-boundary math, greeting text, hours formatting) are
 // unit-testable on their own. newtab.ts wires this to the DOM and to api.ts.
-import type { CourseGoalDtoPayload, NoteDtoPayload, StudySessionDtoPayload } from "./api";
+import type { CourseGoalDtoPayload, MetricsSummaryDtoPayload, NoteDtoPayload, StudySessionDtoPayload } from "./api";
 
 export function greetingForHour(hour: number): string {
   if (hour >= 5 && hour < 12) return "Good morning";
@@ -252,12 +252,38 @@ export function recentNotes(notes: readonly NoteDtoPayload[], nowMs: number, lim
     }));
 }
 
+function toNumber(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined) return null;
+  const n = typeof value === "string" ? Number(value) : value;
+  return Number.isFinite(n) ? n : null;
+}
+
+/** The average in the programme's own scale: a German grade with one decimal ("2.3"), a
+ *  percentage as a whole number ("63 %"), points with at most one decimal ("12.5"). Falls back
+ *  to the German-scale `averageGrade` when the server sends no native value (older than 5.8.0)
+ *  or a scale without a meaningful average (pass/fail). Null when there is no average at all. */
+export function formatAverage(
+  summary: Pick<MetricsSummaryDtoPayload, "averageGrade" | "averageGradeNative" | "gradeScale">,
+): string | null {
+  const native = toNumber(summary.averageGradeNative);
+  const kind = summary.gradeScale?.kind;
+  if (native !== null && kind === "percentage") return `${Math.round(native)} %`;
+  if (native !== null && kind === "points") return String(Math.round(native * 10) / 10);
+  if (native !== null && kind === "german_grade") return native.toFixed(1);
+  const german = toNumber(summary.averageGrade);
+  return german === null ? null : german.toFixed(1);
+}
+
 /** Text of the "Average grade" line. A provisional average (every graded course lies in a period
  *  weighted 0) is only a preview and must not read like a final grade. A missing flag (older
  *  server) counts as final. */
-export function averageGradeLabel(grade: number, provisional: boolean | undefined): { text: string; title?: string } {
-  const text = `Average grade: ${grade.toFixed(1)}`;
-  if (provisional !== true) return { text };
+export function averageGradeLabel(
+  summary: Pick<MetricsSummaryDtoPayload, "averageGrade" | "averageGradeNative" | "gradeScale" | "averageGradeIsProvisional">,
+): { text: string; title?: string } | null {
+  const value = formatAverage(summary);
+  if (value === null) return null;
+  const text = `Average grade: ${value}`;
+  if (summary.averageGradeIsProvisional !== true) return { text };
   return {
     text: `${text} (Preview)`,
     title: "Preview only: this average does not count towards your final classification yet.",
