@@ -37,7 +37,7 @@ describe("field constants (contract-check.mjs diffs these against the OpenAPI sp
   it("are all non-empty and contain the fields the dashboard actually reads", () => {
     expect(WHOAMI_FIELDS).toEqual(["userId", "credential"]);
     expect(TIMER_STATE_FIELDS).toContain("isRunning");
-    expect(METRICS_SUMMARY_FIELDS).toEqual(["asOf", "streak", "hours", "ects", "averageGrade", "averageGradeIsProvisional", "topics"]);
+    expect(METRICS_SUMMARY_FIELDS).toEqual(["asOf", "streak", "hours", "ects", "averageGrade", "averageGradeNative", "gradeScale", "averageGradeIsProvisional", "topics"]);
     expect(METRICS_STREAK_FIELDS).toEqual(["current", "longest"]);
     expect(METRICS_HOURS_FIELDS).toEqual(["week"]);
     expect(METRICS_ECTS_FIELDS).toEqual(["earned", "total"]);

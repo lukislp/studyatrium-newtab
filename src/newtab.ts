@@ -214,10 +214,10 @@ function renderProgressPanel(data: MetricsSummaryDtoPayload): void {
     progressRow("ECTS earned", data.ects.earned, data.ects.total, "ECTS"),
     progressRow("Topics completed", data.topics.completed, data.topics.total, "topics"),
   );
-  if (data.averageGrade != null) {
+  const label = averageGradeLabel(data);
+  if (label) {
     const gradeLine = document.createElement("p");
     gradeLine.className = "progress-grade";
-    const label = averageGradeLabel(data.averageGrade, data.averageGradeIsProvisional);
     gradeLine.textContent = label.text;
     if (label.title) gradeLine.title = label.title;
     progressBody.appendChild(gradeLine);
